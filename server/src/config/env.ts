@@ -1,20 +1,18 @@
-import dotenv from "dotenv";
 import { z } from "zod";
+import dotenv from "dotenv";
 
 dotenv.config();
 
 const envSchema = z.object({
-  PORT: z.string().default("5000"),
-  OPENAI_API_KEY: z.string().min(1, "OpenAI API Key is required"),
+  PORT: z.string().optional().default("5000"),
+  GEMINI_API_KEY: z.string().min(1, "GEMINI_API_KEY is required"),
 });
 
-const parseEnv = () => {
-  const result = envSchema.safeParse(process.env);
-  if (!result.success) {
-    console.error("❌ Invalid environment variables:", result.error.format());
-    process.exit(1);
-  }
-  return result.data;
-};
+const _env = envSchema.safeParse(process.env);
 
-export const env = parseEnv();
+if (!_env.success) {
+  console.error("❌ Invalid environment variables:", _env.error.format());
+  throw new Error("Invalid environment variables");
+}
+
+export const env = _env.data;
